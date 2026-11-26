@@ -19,6 +19,19 @@ tests/build
 **/GNU ARM v*
 **/IAR ARM*
 **/sonar-bw/
+THFMicroSDK_v8.5.4_Arm_CM4_CM33_SiLabs/
+application/voice/sensory_wakeupword/app/sensory_sdk_8.5.4/
+application/voice/sensory_wakeupword/app/.slc-explorer/
+application/voice/sensory_wakeupword/app/autogen/
+application/voice/sensory_wakeupword/app/target/
+application/voice/sensory_wakeupword/app/pkg.lock
+application/voice/sensory_wakeupword/app/pkg.slt
+application/voice/sensory_wakeupword/app/user.slconf
+application/voice/sensory_wakeupword/autogen/
+application/voice/sensory_wakeupword/pkg.lock
+application/voice/sensory_wakeupword/pkg.slt
+application/voice/sensory_wakeupword/target/
+application/voice/sensory_wakeupword/user.slconf
 
 ##Enable these if you are not tracking Simplicity studio project
 # **/.cproject

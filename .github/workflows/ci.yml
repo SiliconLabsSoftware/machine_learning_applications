@@ -133,3 +133,98 @@ jobs:
           echo "==> Listing generated .s37 files"
           cd -
           find ./target -name "*.s37"
+
+  build-sensory-current-series-2:
+    name: Sensory wakeword / ${{ matrix.board }} / Simplicity SDK 2026.6.2
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [brd2601a, brd2601b, brd2608a, brd2608b]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: true
+      - name: Install SLT and build tools
+        run: |
+          curl -fsSL https://www.silabs.com/documents/public/software/slt-cli-1.1.4-linux-x64.zip -o "$RUNNER_TEMP/slt.zip"
+          mkdir -p "$HOME/.local/bin"
+          unzip -qo "$RUNNER_TEMP/slt.zip" -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/slt"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "SLT_CI=true" >> "$GITHUB_ENV"
+          slt install conan
+          echo "CONAN_HOME=$HOME/.silabs/slt/installs/conan" >> "$GITHUB_ENV"
+          echo "$HOME/.silabs/slt/engines/conan/conan" >> "$GITHUB_PATH"
+          slt install cmake ninja gcc-arm-none-eabi/14.2.rel1 -e conan
+          slt install slc-cli commander
+          echo "$(slt where ninja)" >> "$GITHUB_PATH"
+          echo "$(slt where cmake)/bin" >> "$GITHUB_PATH"
+          gcc_dir="$(slt where gcc-arm-none-eabi)"
+          echo "ARM_GCC_DIR=$gcc_dir" >> "$GITHUB_ENV"
+          echo "$gcc_dir/bin" >> "$GITHUB_PATH"
+          echo "$(slt where slc-cli)" >> "$GITHUB_PATH"
+      - name: Install Simplicity SDK
+        run: slt install simplicity-sdk/2026.6.2 -e conan
+      - name: Generate and build
+        env:
+          BOARD: ${{ matrix.board }}
+        run: |
+          slc generate \
+            -d "target/sensory_wakeupword_series_2/$BOARD" \
+            -p application/voice/sensory_wakeupword/app/sensory_wakeupword_series_2.slcp \
+            --with "$BOARD" \
+            --sdk-package-path "$(slt where simplicity-sdk/2026.6.2)" \
+            --sdk-package-path . \
+            --output-type cmake --toolchain gcc
+          cd "target/sensory_wakeupword_series_2/$BOARD/cmake_gcc"
+          cmake --workflow --preset project
+          test -f build/base/sensory_wakeupword_series_2.out
+          test -f build/base/sensory_wakeupword_series_2.s37
+
+  build-sensory-current-series-1:
+    name: Sensory wakeword / Thunderboard Sense 2 / Gecko SDK 4.5.1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: true
+      - name: Checkout Gecko SDK 4.5.1
+        uses: actions/checkout@v6
+        with:
+          repository: SiliconLabs/gecko_sdk
+          ref: v4.5.1
+          path: gecko_sdk
+          submodules: recursive
+      - name: Install SLT and build tools
+        run: |
+          curl -fsSL https://www.silabs.com/documents/public/software/slt-cli-1.1.4-linux-x64.zip -o "$RUNNER_TEMP/slt.zip"
+          mkdir -p "$HOME/.local/bin"
+          unzip -qo "$RUNNER_TEMP/slt.zip" -d "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/slt"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "SLT_CI=true" >> "$GITHUB_ENV"
+          slt install conan
+          echo "CONAN_HOME=$HOME/.silabs/slt/installs/conan" >> "$GITHUB_ENV"
+          echo "$HOME/.silabs/slt/engines/conan/conan" >> "$GITHUB_PATH"
+          slt install cmake ninja gcc-arm-none-eabi/14.2.rel1 -e conan
+          slt install slc-cli
+          slt install commander
+          echo "$(slt where ninja)" >> "$GITHUB_PATH"
+          echo "$(slt where cmake)/bin" >> "$GITHUB_PATH"
+          gcc_dir="$(slt where gcc-arm-none-eabi)"
+          echo "ARM_GCC_DIR=$gcc_dir" >> "$GITHUB_ENV"
+          echo "$gcc_dir/bin" >> "$GITHUB_PATH"
+          echo "$(slt where slc-cli)" >> "$GITHUB_PATH"
+          echo "$(slt where commander)" >> "$GITHUB_PATH"
+      - name: Generate and build
+        run: |
+          slc signature trust --sdk-package-path "$GITHUB_WORKSPACE/gecko_sdk"
+          slc generate application/voice/sensory_wakeupword/app/sensory_wakeupword_series_1.slcp \
+            --with brd4166a -d target/sensory_wakeupword_series_1/brd4166a \
+            --sdk-package-path "$GITHUB_WORKSPACE/gecko_sdk" \
+            --output-type cmake --toolchain gcc
+          cd target/sensory_wakeupword_series_1/brd4166a/cmake_gcc
+          cmake --workflow --preset project
+          test -f build/base/sensory_wakeupword_series_1.out
+          test -f build/base/sensory_wakeupword_series_1.s37

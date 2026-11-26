@@ -11,7 +11,6 @@ include:
       - path: app.h
   - path: include
     file_list:
-      - path: sensory.h
       - path: model/go_silabs/net.h
       - path: model/go_silabs/search.h
       - path: model/hello_gecko/net.h
@@ -20,12 +19,14 @@ include:
       - path: model/voice_genie/search.h
       - path: model/voice_genie_small/net.h
       - path: model/voice_genie_small/search.h
+      - path: sensorylib.h
+      - path: sensorytypes.h
 
 library:
-  - path: lib/sensory.a
+  - path: lib/libTHFMicro_arm_cm4_silabs_v8.5.4.a
     condition:
       - "device_series_1"
-  - path: lib/sensoryhf.a
+  - path: lib/libTHFMicro_arm_cm33_silabs_v8.5.4.a
     condition:
       - "device_series_2"
 source:
