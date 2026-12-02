@@ -29,6 +29,10 @@ def main():
         boards = split_ws(get_prop(desc, "boardCompatibility"))
 
         for board in boards:
+            # Sensory targets are built by the dedicated jobs using their
+            # required SDK versions, not the repo-wide matrix's older SDK.
+            if app == "application/voice/sensory_wakeupword/app/sensory_wakeupword_series_2":
+                continue
             rows.append({
                 "app": app,
                 "board": board,
